@@ -8,7 +8,11 @@ on:
       - '.github/workflows/dockerhub-image-push.yaml'
 
 permissions:
-  contents: read    # Required to checkout the repository
+  contents: write   # Push the updated image tag back to main
+
+concurrency:
+  group: dockerhub-push-main
+  cancel-in-progress: true
 
 env:
   DOCKERHUB_REPOSITORY: app
@@ -57,3 +61,27 @@ jobs:
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.DOCKERHUB_REPOSITORY }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Records the immutable image tag in Git so Argo CD syncs the new image
+      # without anyone touching the cluster. This commit only touches k8s/**,
+      # which is outside the paths filter above, so it does not retrigger CI.
+      - name: Update image tag in Git
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          sed -i -E "s|^(\s*newTag:).*|\1 ${IMAGE_TAG}|" k8s/app/kustomization.yaml
+          grep -q "newTag: ${IMAGE_TAG}" k8s/app/kustomization.yaml || {
+            echo "::error::Could not find the newTag field in k8s/app/kustomization.yaml"
+            exit 1
+          }
+
+          if git diff --quiet -- k8s/app/kustomization.yaml; then
+            echo "k8s/app/kustomization.yaml already points at ${IMAGE_TAG}; nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/app/kustomization.yaml
+          git commit -m "chore(k8s): deploy app image ${IMAGE_TAG}"
+          git push

@@ -1,6 +1,6 @@
 # k8s-assessment
 
-Spring Boot application (`app/`) deployed to a local [kind](https://kind.sigs.k8s.io/)
+Spring Boot application (`src/`) deployed to a local [kind](https://kind.sigs.k8s.io/)
 cluster and managed by Argo CD.
 
 This runbook rebuilds the whole environment from scratch. Every command is meant
@@ -19,7 +19,7 @@ The API also runs directly from Maven, before any cluster exists. This is the
 quickest way to exercise the endpoints on <http://localhost:8080>.
 
 ```sh
-cd app
+cd src
 ./mvnw -B -ntp verify            # compile + run the test suite
 ./mvnw -B -ntp spring-boot:run   # foreground server on :8080
 ```
@@ -27,7 +27,7 @@ cd app
 Or run the packaged jar:
 
 ```sh
-cd app
+cd src
 ./mvnw -B -ntp -DskipTests package
 java -jar target/app-0.0.1-SNAPSHOT.jar
 ```

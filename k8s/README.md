@@ -62,6 +62,20 @@ bootstrapping.
 | App | <http://app.localhost> | none |
 | Argo CD UI | <http://argocd.localhost> | `admin` / `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' \| base64 -d` |
 
+## Image updates (GitOps)
+
+Argo CD syncs on Git changes, not on registry changes. To make new images roll
+out automatically:
+
+1. CI builds and pushes `docker.io/<user>/app:<commit-sha>` (multi-arch).
+2. CI rewrites `images.newTag` in `k8s/app/kustomization.yaml` to that SHA and
+   commits it back to `main`.
+3. Argo CD sees the new commit and syncs the Deployment.
+
+`:latest` is still published for convenience but is never deployed. The
+write-back commit only touches `k8s/**`, which is outside the workflow's paths
+filter, so it does not retrigger a build.
+
 ## Notes
 
 - The image is multi-arch (`linux/amd64`, `linux/arm64`); the CI workflow in

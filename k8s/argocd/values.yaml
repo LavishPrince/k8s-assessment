@@ -1,0 +1,26 @@
+# Argo CD values for the local kind cluster.
+# Ingress TLS is terminated at ingress-nginx, so the Argo CD server runs plain
+# HTTP behind the ingress (server.insecure) and the UI is served on
+# http://argocd.localhost.
+global:
+  domain: argocd.localhost
+
+configs:
+  params:
+    server.insecure: true
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hostname: argocd.localhost
+    path: /
+    pathType: Prefix
+    tls: false
+
+# Local install: no SSO and no notification controller.
+dex:
+  enabled: false
+
+notifications:
+  enabled: false

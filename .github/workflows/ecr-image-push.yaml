@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'app/**'
+      - '.github/workflows/ecr-image-push.yaml'
 
 permissions:
   id-token: write   # Required to request the OIDC JWT

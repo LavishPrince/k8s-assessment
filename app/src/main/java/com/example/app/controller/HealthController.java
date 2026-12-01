@@ -17,6 +17,7 @@ public class HealthController {
         return Map.of(
                 "status", "UP",
                 "service", "app",
+                "version", "1.1.0",
                 "timestamp", Instant.now().toString()
         );
     }

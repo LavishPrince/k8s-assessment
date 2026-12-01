@@ -12,4 +12,4 @@ resources:
 images:
   - name: docker.io/adaeriv/app
     newName: docker.io/adaeriv/app
-    newTag: 10f6941036c025f7d92e24fe222b79e272f0c675
+    newTag: bcc366dba5f49070f7fcbaf70ded0161d37143a6

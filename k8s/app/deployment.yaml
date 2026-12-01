@@ -42,8 +42,11 @@ spec:
               app.kubernetes.io/name: app
       containers:
         - name: app
+          # The tag is pinned by kustomization.yaml (`images.newTag`), which CI
+          # updates to the built commit SHA. Immutable tags mean the node only
+          # needs to pull when the tag actually changes.
           image: docker.io/adaeriv/app:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080

@@ -6,3 +6,10 @@ resources:
   - service.yaml
   - ingress.yaml
   - pdb.yaml
+# The deployed image is pinned to an immutable commit tag. CI rewrites `newTag`
+# after every successful build and push, which is what makes Argo CD roll out
+# new images: the change lands in Git, Argo CD syncs it.
+images:
+  - name: docker.io/adaeriv/app
+    newName: docker.io/adaeriv/app
+    newTag: a912ddd553b33bf56a4a09111b0123c37cfd6072

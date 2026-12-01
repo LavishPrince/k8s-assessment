@@ -1,5 +1,49 @@
+# OS / IDE
 .DS_Store
 .idea/
 .vscode/
 *.iml
+
+# Build output
+target/
+*.class
+
+# Logs
+*.log
+logs/
+log/
 app.log
+
+# Environment variables and local config
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+application-*.local.*
+
+# Credentials and secrets
+credentials
+credentials.*
+*credential*
+*secret*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+service-account*.json
+kubeconfig
+.kube/
+kubeconfig.*
+docker-config.json
+
+# Kubernetes secrets copied locally
+**/secret*.yaml
+**/secrets*.yaml
+**/secret*.yml
+**/secrets*.yml

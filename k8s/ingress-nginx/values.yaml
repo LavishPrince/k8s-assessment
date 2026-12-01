@@ -1,0 +1,20 @@
+# ingress-nginx values tailored for the kind cluster in k8s/cluster/kind-config.yaml.
+# The controller binds host ports 80/443, which kind maps to the host machine,
+# so http://app.localhost and http://argocd.localhost work without port-forwarding.
+controller:
+  hostPort:
+    enabled: true
+  service:
+    type: NodePort
+  nodeSelector:
+    ingress-ready: "true"
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Equal
+      effect: NoSchedule
+  ingressClassResource:
+    default: true
+  # Admission webhooks add startup jobs and certificate wiring that are not
+  # useful for a local kind cluster.
+  admissionWebhooks:
+    enabled: false

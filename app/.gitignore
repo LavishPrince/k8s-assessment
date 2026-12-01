@@ -10,3 +10,4 @@ target/
 *.ipr
 .vscode/
 .DS_Store
+*.env*

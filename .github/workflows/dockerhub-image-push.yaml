@@ -69,8 +69,10 @@ jobs:
         env:
           IMAGE_TAG: ${{ github.sha }}
         run: |
+          # Rebase onto the latest main before editing: git pull --rebase
+          # refuses to run if kustomization.yaml is already modified.
+          git pull --rebase
           sed -i -E "s|^(\s*newTag:).*|\1 ${IMAGE_TAG}|" k8s/app/kustomization.yaml
-          git pull
           grep -q "newTag: ${IMAGE_TAG}" k8s/app/kustomization.yaml || {
             echo "::error::Could not find the newTag field in k8s/app/kustomization.yaml"
             exit 1

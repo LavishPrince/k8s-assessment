@@ -13,6 +13,37 @@ to work on a clean machine with only the prerequisites below.
 - Host ports **80** and **443** free (published by the kind control plane)
 - This repository cloned; run every command from the repository root
 
+## Run locally (without Kubernetes)
+
+The API also runs directly from Maven, before any cluster exists. This is the
+quickest way to exercise the endpoints on <http://localhost:8080>.
+
+```sh
+cd app
+./mvnw -B -ntp verify            # compile + run the test suite
+./mvnw -B -ntp spring-boot:run   # foreground server on :8080
+```
+
+Or run the packaged jar:
+
+```sh
+cd app
+./mvnw -B -ntp -DskipTests package
+java -jar target/app-0.0.1-SNAPSHOT.jar
+```
+
+Verify while it is running (the dashboard at `/` polls both endpoints):
+
+```sh
+curl -s http://localhost:8080/api/health       # {"status":"UP",...}
+curl -s http://localhost:8080/actuator/health  # {"status":"UP"}
+open http://localhost:8080/
+```
+
+Override the port with `--server.port=9090` (`-Dspring-boot.run.arguments=--server.port=9090`
+for the Maven goal) and stop the server with `Ctrl+C`. The local run is fully
+independent of the kind cluster, ingress and Argo CD described below.
+
 ## 1. Create the cluster
 
 One control plane and two workers. Host ports 80/443 are published so the
@@ -124,6 +155,27 @@ out automatically:
 `:latest` is still published for convenience but is never deployed. The
 write-back commit only touches `k8s/**`, which is outside the workflow's paths
 filter, so it does not retrigger a build.
+
+## Screenshots
+
+`screenshots/` holds the end-to-end evidence, captured on 2026-12-01 at
+18:48-18:55 IST. Every image has a caption bar with its step number and the
+capture timestamp.
+
+| File | Shows |
+| --- | --- |
+| `01-spring-boot-localhost-8080.png` | Spring Boot on `localhost:8080`: `/api/health` body, `HTTP 200`, listener, Tomcat startup |
+| `02-docker-multi-stage-build.png` | `docker build` exporting the image, plus the resulting image ID and size |
+| `03-dockerhub-registry-tags.png` | Docker Hub tags pushed by CI (commit SHA + `latest`, amd64/arm64) |
+| `04-github-actions-pipeline.png` | GitHub Actions run: build, test, multi-arch push, tag write-back |
+| `05-kubectl-apply-and-rollout.png` | `kubectl apply -k k8s/app` output and `kubectl rollout status` |
+| `06-running-pods.png` | Three kind nodes and 2/2 pods `Running`, one per worker |
+| `07-service-and-ingress.png` | Service, endpoints and ingress exposure |
+| `08-argocd-ui-synced.png` | Argo CD UI: `Synced`, `Healthy`, auto sync enabled, resource tree |
+| `09-app-homepage.png` | Homepage served through the ingress at `http://app.localhost/` |
+| `10-api-health-endpoint.png` | `/api/health` over the ingress: headers plus `status: UP` body |
+| `11-argocd-synced-cli.png` | Argo CD Application via `kubectl` (sync status, revision, auto-sync policy) |
+| `12-git-history.png` | Commit history including the CI image-tag write-back commit |
 
 ## Teardown
 

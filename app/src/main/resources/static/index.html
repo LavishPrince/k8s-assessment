@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>app · Service Health</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 17.5 14 22l9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 13l5 5L20 6" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="brand-name">app</p>
+        <p class="brand-sub">Service Health</p>
+      </div>
+    </div>
+
+    <div class="status-pill" id="overall-status" data-state="pending" role="status" aria-live="polite">
+      <span class="pill-dot" aria-hidden="true"></span>
+      <span id="overall-label">Checking…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p class="eyebrow">Live overview</p>
+        <h1 id="hero-title">Checking services…</h1>
+        <p id="hero-copy" class="muted">Fetching data from the application endpoints.</p>
+      </div>
+
+      <dl class="metrics">
+        <div class="metric">
+          <dt>Endpoints up</dt>
+          <dd id="metric-up">—</dd>
+        </div>
+        <div class="metric">
+          <dt>Last checked</dt>
+          <dd id="metric-checked">—</dd>
+        </div>
+        <div class="metric">
+          <dt>Session uptime</dt>
+          <dd id="metric-uptime">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card controls-card" aria-label="Refresh controls">
+      <div class="controls">
+        <button id="refresh-btn" class="btn" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          <span>Refresh now</span>
+        </button>
+
+        <label class="switch</span>">
+          <input id="auto-refresh" type="checkbox" checked />
+          <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          <span class="switch-label">Auto-refresh</span>
+        </label>
+
+        <span id="countdown" class="countdown muted"></span>
+      </div>
+    </section>
+
+    <section class="card endpoints" aria-labelledby="endpoints-title">
+      <div class="section-head">
+        <h2 id="endpoints-title">Endpoints</h2>
+        <span id="endpoint-count" class="chip">2 checked</span>
+      </div>
+      <ul id="endpoint-list" class="endpoint-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Spring Boot service</span> &middot;</span>
+    <a href="/api/health" target="_blank" rel="noopener">/api/health</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href="/actuator/health" target="_blank" rel="noopener">/actuator/health</a>
+  </footer>
+</body>
+</html>
